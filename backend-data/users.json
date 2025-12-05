@@ -1,0 +1,46 @@
+{
+  "users": [
+    {
+      "id": "c9108a9b-59a3-42b6-b03b-f4554efed787",
+      "faceFile": "face-ba43ba42-0398-4534-a416-7bbbbc1bcd24.png",
+      "licenseFile": "license-b759fc6d-38c8-4889-9c56-3c683533d3f6.png",
+      "createdAt": "2025-11-24T10:29:37.154Z"
+    },
+    {
+      "id": "999cb655-317d-44d8-8e14-8aa017158fbc",
+      "faceFile": "face-7bc54162-1d0c-46cf-8c27-6363b2345d8d.png",
+      "licenseFile": "license-f92649e0-dce2-4e12-a1c3-7204831610f7.png",
+      "createdAt": "2025-11-24T10:34:48.751Z"
+    },
+    {
+      "id": "2d400f2a-b143-47f6-936b-e8b498e1f2fe",
+      "faceFile": "face-77c3981a-2578-4336-8553-d163a1d4d9ec.png",
+      "licenseFile": "license-877cf4a0-ea1c-4064-9f85-47d281bea7dc.png",
+      "createdAt": "2025-11-24T10:54:54.072Z"
+    },
+    {
+      "id": "ec3fb749-5f08-4f61-ae0c-e73c0f7d98fc",
+      "faceFile": "face-a361e537-8f44-41da-a713-eef643a86dae.png",
+      "licenseFile": null,
+      "createdAt": "2025-11-25T07:41:38.601Z"
+    },
+    {
+      "id": "8a545b65-770f-4bce-b252-08f4c8c51433",
+      "faceFile": "face-82a7f8f2-9c49-46f5-9fac-b809367efea6.png",
+      "licenseFile": "license-c730c2dd-ffae-4e4d-8e7a-61c50c54f0bd.png",
+      "createdAt": "2025-11-26T08:56:23.962Z"
+    },
+    {
+      "id": "b2f392e4-4661-4c0a-8aba-862be014b1ec",
+      "faceFile": "face-b62179d0-d2ce-4ac1-b68f-317f7b7671de.png",
+      "licenseFile": "license-6031d7a6-d8c6-43b2-a393-ed61307a7690.png",
+      "createdAt": "2025-12-05T05:28:42.753Z"
+    },
+    {
+      "id": "25a241c2-cde1-4df7-8270-6f95e70094e6",
+      "faceFile": "face-647ceb45-3de1-473f-a8f0-5fed5d8644a0.png",
+      "licenseFile": "license-81534a16-af35-4764-89a9-88c28d844361.png",
+      "createdAt": "2025-12-05T05:33:50.633Z"
+    }
+  ]
+}

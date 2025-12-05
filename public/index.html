@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Smart Vehicle | Ultimate Face Access UI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    /* Full original CSS — preserved look & theme */
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --neon-green: #4ade80;
+      --neon-cyan: #22d3ee;
+      --neon-pink: #ec4899;
+      --hud-blue: #38bdf8;
+      --bg-deep: #020617;
+      --glass: rgba(255,255,255,0.03);
+    }
+
+    html,body { height:100%; }
+
+    body {
+      height: 100vh;
+      background: radial-gradient(circle at top, #020617 0%, #020617 40%, #000 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e5e7eb;
+      font-family: "Poppins", sans-serif;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 1100px;
+      padding: 20px;
+    }
+
+    .card {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 24px;
+      padding: 26px;
+      background: rgba(15,23,42,0.9);
+      border-radius: 22px;
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148,163,184,0.4);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+    }
+
+    .card-left { display:flex; flex-direction:column; }
+    .title { font-size: 23px; font-weight: 600; margin-bottom: 14px; }
+    .title span { color: var(--neon-cyan); }
+
+    .btn-mode { display:flex; gap:10px; margin-bottom:18px; }
+    .btn-mode button {
+      padding:6px 18px; border-radius:999px;
+      border:1px solid rgba(148,163,184,0.5);
+      background:rgba(15,23,42,0.6);
+      color:#e5e7eb; cursor:pointer;
+      font-size:11px; text-transform:uppercase;
+      transition:.2s;
+    }
+    .btn-mode button:hover {
+      background: rgba(56,189,248,0.2);
+      border-color: var(--neon-cyan);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      padding:9px 14px; border-radius:999px;
+      background:linear-gradient(90deg,var(--neon-green),var(--neon-cyan));
+      color:#020617; font-weight:600;
+      box-shadow:0 0 18px rgba(45,212,191,0.7);
+      cursor:pointer;
+      width:100%;
+    }
+
+    .driver-section { margin-top: 20px; display:flex; flex-direction:column; gap:16px; }
+    .driver-cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:10px; }
+    .driver-card {
+      display:flex; align-items:center; gap:10px; padding:12px 14px;
+      border-radius:12px; background:rgba(15,23,42,0.95); border:1px solid rgba(148,163,184,0.45);
+      min-height:70px;
+    }
+    .driver-icon { width:36px; height:36px; border-radius:999px; display:flex; align-items:center; justify-content:center;
+      background:radial-gradient(circle at top, rgba(56,189,248,0.3), rgba(15,23,42,1)); box-shadow:0 0 10px rgba(56,189,248,0.6); font-size:16px; }
+    .driver-label { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:#9ca3af; }
+    .driver-value { font-size:14px; font-weight:700; }
+
+    .hud-meters { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px; }
+    .meter { padding:8px 11px; border-radius:12px; background:rgba(15,23,42,0.95); border:1px solid rgba(30,64,175,0.6); }
+    .meter-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:11px; }
+    .meter-label { text-transform:uppercase; letter-spacing:.12em; color:#9ca3af; font-size:10px; }
+    .meter-value { font-family:"Orbitron",sans-serif; font-size:12px; color:var(--hud-blue); }
+    .meter-bar { width:100%; height:6px; border-radius:999px; background:rgba(15,23,42,1); overflow:hidden; border:1px solid rgba(51,65,85,0.9); }
+    .meter-fill { height:100%; border-radius:999px; background:linear-gradient(90deg, var(--neon-green), var(--neon-cyan)); box-shadow:0 0 10px rgba(45,212,191,0.9); transform-origin:left; }
+    .meter-fill-low { width:12%; } .meter-fill-mid { width:55%; } .meter-fill-high { width:82%; }
+
+    .face-guide { display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+    .guide-pill { font-size:10px; padding:5px 10px; border-radius:999px; border:1px solid rgba(148,163,184,0.5); background:rgba(15,23,42,0.9); text-transform:uppercase; letter-spacing:.14em; color:#9ca3af; }
+    .guide-center { border-color:rgba(56,189,248,0.8); color:#e5f9ff; box-shadow:0 0 10px rgba(56,189,248,0.8); }
+
+    .card-right { display:flex; flex-direction:column; align-items:center; }
+
+    .scanner-wrap { position:relative; width:260px; height:260px; margin-bottom:18px; }
+    .scanner-outer { position:absolute; inset:0; border-radius:50%; border:3px solid rgba(56,189,248,0.45); box-shadow:0 0 22px rgba(56,189,248,0.6); }
+    .scanner-core {
+      position:absolute; inset:18%; border-radius:50%;
+      background:
+        radial-gradient(circle at center, rgba(248,250,252,0.10), transparent 55%),
+        radial-gradient(circle at top, rgba(59,130,246,0.35), transparent 60%),
+        radial-gradient(circle at bottom, rgba(45,212,191,0.30), transparent 60%);
+      box-shadow:0 0 30px rgba(59,130,246,0.5); overflow:hidden;
+    }
+    .scanner-core video { width:100%; height:100%; object-fit:cover; display:block; }
+
+    .veh-status { width:100%; margin-top:10px; }
+    .veh-item { padding:8px 11px; margin-bottom:8px; border-radius:12px; background:rgba(15,23,42,0.95); border:1px solid rgba(148,163,184,0.4); font-size:12px; display:flex; align-items:center; gap:10px; }
+    .veh-item i { font-size:14px; filter: drop-shadow(0 0 8px var(--neon-cyan)); color: var(--neon-cyan); }
+    .veh-value { margin-left:auto; font-weight:600; opacity:.9; }
+    .good { color:#4ade80; } .warn { color:#22d3ee; } .crit { color:#ec4899; }
+
+    #resultBadge { transition: all 360ms ease; backdrop-filter: blur(6px); border: 1px solid rgba(148,163,184,0.12); }
+    .fade-in { animation: fadeIn 360ms ease forwards; }
+    @keyframes fadeIn { from { transform: translateY(6px) scale(.98); opacity: 0;} to { transform: translateY(0) scale(1); opacity: 1; } }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+  <div class="card">
+
+    <!-- LEFT SIDE -->
+    <div class="card-left">
+      <div class="title">Vehicle <span>Access System</span></div>
+
+      <div class="btn-mode">
+        <button onclick="startFaceOnly()">Face Verification</button>
+        <button id="btnAddUser" onclick="onAddUserClick()">Add User</button>
+        <button id="btnEmergency" onclick="onEmergencyClick()">Emergency</button>
+      </div>
+
+      <button class="btn-primary" onclick="startFaceVerification()">Start Scan</button>
+
+      <div class="driver-section">
+        <div class="driver-cards">
+          <div class="driver-card">
+            <div class="driver-icon">👤</div>
+            <div>
+              <div class="driver-label">Driver</div>
+              <div class="driver-value" id="driverStatus">Not Detected</div>
+            </div>
+          </div>
+
+          <div class="driver-card">
+            <div class="driver-icon">🪪</div>
+            <div>
+              <div class="driver-label">License</div>
+              <div class="driver-value" id="licenseStatus">Not Linked</div>
+            </div>
+          </div>
+
+          <div class="driver-card">
+            <div class="driver-icon">🔒</div>
+            <div>
+              <div class="driver-label">Access Mode</div>
+              <div class="driver-value" id="accessStatus">Security Lock Active</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-meters">
+          <div class="meter">
+            <div class="meter-header"><span class="meter-label">Speed</span><span class="meter-value">0 km/h</span></div>
+            <div class="meter-bar"><div class="meter-fill meter-fill-low"></div></div>
+          </div>
+          <div class="meter">
+            <div class="meter-header"><span class="meter-label">Fuel</span><span class="meter-value">56%</span></div>
+            <div class="meter-bar"><div class="meter-fill meter-fill-mid"></div></div>
+          </div>
+          <div class="meter">
+            <div class="meter-header"><span class="meter-label">Range</span><span class="meter-value">312 km</span></div>
+            <div class="meter-bar"><div class="meter-fill meter-fill-high"></div></div>
+          </div>
+        </div>
+
+        <div class="face-guide">
+          <span class="guide-pill">↖ Move Left</span>
+          <span class="guide-pill guide-center">Look Straight</span>
+          <span class="guide-pill">Move Right ↗</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="card-right">
+      <div class="scanner-wrap">
+        <div class="scanner-outer"></div>
+        <div class="scanner-core">
+          <video id="camera" autoplay playsinline muted></video>
+        </div>
+      </div>
+
+      <div id="resultBadge" style="
+        margin-top:10px; font-size:16px; font-weight:600; display:none;
+        padding:6px 18px; border-radius:999px; text-align:center;">
+      </div>
+
+      <div class="veh-status">
+        <div class="veh-item"><i>🚗</i> Vehicle Engine <span class="veh-value good">ON</span></div>
+        <div class="veh-item"><i>🛰️</i> GPS Signal <span class="veh-value warn">GOOD</span></div>
+        <div class="veh-item"><i>🔋</i> Battery Level <span class="veh-value good">96%</span></div>
+        <div class="veh-item"><i>🛑</i> Brake System <span class="veh-value good">OK</span></div>
+        <div class="veh-item"><i>🔐</i> Security Lock <span class="veh-value crit">ACTIVE</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================== OTP MODAL ================== -->
+<style>
+  #otpOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 999999;
+  }
+
+  #otpBox {
+    background: rgba(15,23,42,0.95);
+    padding: 28px;
+    width: 320px;
+    border-radius: 18px;
+    border: 1px solid rgba(56,189,248,0.4);
+    box-shadow: 0 0 30px rgba(56,189,248,0.4);
+    text-align: center;
+    animation: fadeOtp 0.35s ease-out;
+  }
+
+  @keyframes fadeOtp {
+    from { transform: translateY(20px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+  }
+
+  .otp-title {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    color: var(--neon-cyan);
+  }
+
+  .otp-inputs {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 18px;
+  }
+
+  .otp-inputs input {
+    width: 38px;
+    height: 48px;
+    font-size: 20px;
+    text-align: center;
+    border-radius: 8px;
+    border: 1px solid rgba(148,163,184,0.4);
+    background: rgba(15,23,42,0.7);
+    color: white;
+    outline: none;
+  }
+
+  .otp-btn {
+    width: 100%;
+    padding: 10px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
+    color: #020617;
+    font-weight: 600;
+    cursor: pointer;
+  }
+</style>
+
+<div id="otpOverlay">
+  <div id="otpBox">
+    <div class="otp-title">Enter OTP</div>
+    <div class="otp-inputs">
+      <input maxlength="1">
+      <input maxlength="1">
+      <input maxlength="1">
+      <input maxlength="1">
+      <input maxlength="1">
+      <input maxlength="1">
+    </div>
+    <button class="otp-btn" onclick="submitOtp()">Verify OTP</button>
+  </div>
+</div>
+<!-- =============================================== -->
+
+<script>
+/* ---------- CAMERA ---------- */
+async function startCamera() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user' }
+    });
+    document.getElementById("camera").srcObject = stream;
+  } catch (e) {
+    console.log("Camera error:", e);
+    showBadge("Camera access blocked", "rgba(236,72,153,0.12)", "#ec4899", 4000);
+  }
+}
+startCamera();
+
+/* ---------- BADGE ---------- */
+function showBadge(text, bg, color, timeout = 3000) {
+  const badge = document.getElementById("resultBadge");
+  badge.style.display = "block";
+  badge.innerText = text;
+  badge.style.background = bg;
+  badge.style.color = color;
+  badge.classList.remove("fade-in");
+  void badge.offsetWidth;
+  badge.classList.add("fade-in");
+  setTimeout(() => badge.style.display = "none", timeout);
+}
+
+/* ---------- OTP HANDLING ---------- */
+let _currentRequestId = null;
+let _currentOtpType = null; // "adduser" or "emergency"
+
+function openOtpModal(requestId, type) {
+  _currentRequestId = requestId;
+  _currentOtpType = type || null;
+  document.getElementById("otpOverlay").style.display = "flex";
+
+  const boxes = document.querySelectorAll(".otp-inputs input");
+  boxes.forEach((box, i) => {
+    box.value = "";
+    box.oninput = (e) => {
+      // accept only digits
+      box.value = box.value.replace(/\D/g, '').slice(0,1);
+      if (box.value.length === 1 && i < boxes.length - 1) boxes[i+1].focus();
+    };
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !box.value && i > 0) boxes[i-1].focus();
+    });
+  });
+
+  boxes[0].focus();
+}
+
+async function submitOtp() {
+  const boxes = document.querySelectorAll(".otp-inputs input");
+  const otp = [...boxes].map(b => b.value).join("");
+
+  if (otp.length !== 6) {
+    alert("Enter full OTP");
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/verify-otp", {
+      method: "POST",
+      headers: { "Content-Type":"application/json" },
+      body: JSON.stringify({ requestId: _currentRequestId, otp })
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+      document.getElementById("otpOverlay").style.display = "none";
+
+      // Branch by type
+      if (_currentOtpType === "adduser") {
+        // open add user registration page
+        window.location.href = "adduser.html";
+      } else if (_currentOtpType === "emergency") {
+        // show approved badge and update access status (no redirect)
+        showBadge("✔ EMERGENCY APPROVED", "rgba(74,222,128,0.18)", "#4ade80", 4000);
+        try {
+          document.getElementById("accessStatus").innerText = "Emergency Access Granted";
+        } catch(e){}
+      } else {
+        // default fallback (open adduser to be safe)
+        window.location.href = "adduser.html";
+      }
+    } else {
+      alert(data.error ? data.error : "Wrong OTP");
+    }
+  } catch (err) {
+    console.error("verifyOtp error", err);
+    alert("Verification failed (network/server).");
+  }
+}
+
+/* ---------- SEND OTP UPDATED ---------- */
+async function onAddUserClick() {
+  _currentOtpType = "adduser";
+  showBadge("Sending OTP...", "rgba(59,130,246,0.4)", "#bde6ff");
+
+  try {
+    const res = await fetch("/api/send-otp", {
+      method: "POST",
+      headers: { "Content-Type":"application/json" },
+      body: JSON.stringify({ type:"adduser" })
+    });
+
+    const data = await res.json();
+    if (data.success) openOtpModal(data.requestId, "adduser");
+    else alert(data.error || "Failed to send OTP");
+  } catch (err) {
+    console.error("send-otp error", err);
+    alert("Failed to send OTP (network/server).");
+  }
+}
+
+/* ---------- EMERGENCY ---------- */
+async function onEmergencyClick() {
+  _currentOtpType = "emergency";
+  showBadge("Sending OTP...", "rgba(59,130,246,0.4)", "#bde6ff");
+
+  try {
+    const res = await fetch("/api/send-otp", {
+      method: "POST",
+      headers: { "Content-Type":"application/json" },
+      body: JSON.stringify({ type:"emergency" })
+    });
+
+    const data = await res.json();
+    if (data.success) openOtpModal(data.requestId, "emergency");
+    else alert(data.error || "Failed to send OTP");
+  } catch (err) {
+    console.error("send-otp error", err);
+    alert("Failed to send OTP (network/server).");
+  }
+}
+
+
+/* ---------- START FACE VERIFICATION ---------- */
+async function startFaceVerification() {
+  showBadge("Scanning…", "rgba(59,130,246,0.4)", "#bde6ff", 2000);
+
+  const video = document.getElementById("camera");
+  const canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth || 640;
+  canvas.height = video.videoHeight || 480;
+  canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+
+  const img = canvas.toDataURL("image/png");
+
+  try {
+    const res = await fetch("/api/verify-face", {
+      method: "POST",
+      headers: { "Content-Type":"application/json" },
+      body: JSON.stringify({ img })
+    });
+
+    const data = await res.json();
+    console.log("VERIFY RESULT:", data);
+
+    if (data.verified) {
+      document.getElementById("driverStatus").innerText = data.name || "Driver";
+      document.getElementById("licenseStatus").innerText = data.matchedLicenseFile || "License";
+      document.getElementById("accessStatus").innerText = "Access Granted";
+
+      showBadge("✔ VERIFIED", "rgba(74,222,128,0.18)", "#4ade80", 4000);
+    } else {
+      document.getElementById("driverStatus").innerText = "Unknown";
+      document.getElementById("licenseStatus").innerText = "Not Linked";
+      document.getElementById("accessStatus").innerText = "Denied";
+
+      showBadge("✘ NOT VERIFIED", "rgba(236,72,153,0.12)", "#ec4899", 4000);
+    }
+
+  } catch (err) {
+    console.error("Verify error:", err);
+    showBadge("Verification failed", "rgba(236,72,153,0.12)", "#ec4899", 4000);
+  }
+}
+
+function startFaceOnly() {
+  startFaceVerification();
+}
+</script>
+
+</body>
+</html>

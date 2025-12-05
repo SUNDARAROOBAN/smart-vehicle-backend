@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add User | Smart Vehicle Access</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --neon-green: #4ade80;
+      --neon-cyan: #22d3ee;
+      --hud-blue: #38bdf8;
+    }
+
+    body {
+      height: 100vh;
+      background: radial-gradient(circle at top, #020617 0%, #020617 40%, #000 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Poppins", sans-serif;
+      color: #e5e7eb;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 900px;
+      padding: 20px;
+    }
+
+    .card {
+      padding: 26px;
+      background: rgba(15,23,42,0.9);
+      border-radius: 22px;
+      border: 1px solid rgba(148,163,184,0.4);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+      backdrop-filter: blur(14px);
+      text-align:center;
+    }
+
+    .title {
+      font-size: 23px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .title span { color: var(--neon-cyan); }
+
+    .scanner-wrap {
+      position:relative;
+      width:260px;
+      height:260px;
+      margin:0 auto;
+      display:block;
+    }
+    .scanner-outer {
+      position:absolute; inset:0;
+      border-radius:50%;
+      border:3px solid rgba(56,189,248,0.45);
+      box-shadow:0 0 22px rgba(56,189,248,0.6), 0 0 40px rgba(56,189,248,0.3);
+    }
+    .scanner-core {
+      position:absolute;
+      inset:18%;
+      border-radius:50%;
+      overflow:hidden;
+    }
+    .scanner-core video {
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    }
+
+    /* Rectangle scanner */
+    .rect-scanner {
+      width:340px;
+      height:200px;
+      border:3px solid rgba(56,189,248,0.45);
+      border-radius:14px;
+      overflow:hidden;
+      margin:0 auto;
+      display:none;
+      box-shadow:0 0 30px rgba(59,130,246,0.4);
+    }
+    .rect-scanner video {
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    }
+
+    /* Status text */
+    .status {
+      margin-top:14px;
+      font-size:14px;
+      min-height:22px;
+    }
+
+    /* Buttons */
+    .btn {
+      margin-top:12px;
+      padding:10px 24px;
+      border-radius:999px;
+      background:linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
+      color:#020617;
+      font-weight:600;
+      cursor:pointer;
+      border:none;
+      box-shadow:0 0 18px rgba(45,212,191,0.7);
+      display:inline-block;
+    }
+
+    /* Finish button */
+    .finish-btn {
+      display:none;
+      margin:18px auto 0 auto;
+      padding:10px 28px;
+      font-size:13px;
+      font-weight:600;
+      border-radius:999px;
+      background:linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
+      color:#020617;
+      border:none;
+      cursor:pointer;
+      box-shadow:0 0 18px rgba(45,212,191,0.7);
+    }
+
+    .glow { animation: pulse 1s infinite alternate; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 18px rgba(45,212,191,0.5); }
+      100% { box-shadow: 0 0 34px rgba(45,212,191,1); }
+    }
+
+    .success-anim { animation: successFade 0.7s ease-out; }
+    @keyframes successFade {
+      0% { opacity: 0; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="wrapper">
+  <div class="card">
+
+    <div class="title">Add <span>User</span></div>
+
+    <!-- FACE SCANNER -->
+    <div id="faceScanner" class="scanner-wrap glow" style="display:block;">
+      <div class="scanner-outer"></div>
+      <div class="scanner-core">
+        <video id="faceCam" autoplay playsinline></video>
+      </div>
+    </div>
+
+    <!-- MANUAL FACE CAPTURE BUTTON -->
+    <button id="captureFaceBtn" class="btn">Capture Face</button>
+
+    <!-- LICENSE SCANNER -->
+    <div id="licenseScanner" class="rect-scanner glow">
+      <video id="licenseCam" autoplay playsinline></video>
+    </div>
+
+    <!-- MANUAL LICENSE CAPTURE BUTTON -->
+    <button id="captureLicenseBtn" class="btn" style="display:none;">Capture License</button>
+
+    <div id="status" class="status">Align face…</div>
+
+    <button id="finishBtn" class="finish-btn">Finish</button>
+
+  </div>
+</div>
+
+
+<script>
+/* ====================== FACE CAMERA ====================== */
+async function startFaceCamera() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video:true });
+    document.getElementById("faceCam").srcObject = stream;
+  } catch (err) {
+    console.error(err);
+    document.getElementById("status").innerText = "Camera unavailable";
+  }
+}
+
+/* ====================== FACE CAPTURE ====================== */
+async function captureFace() {
+  const video = document.getElementById("faceCam");
+  const canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth || 640;
+  canvas.height = video.videoHeight || 480;
+  canvas.getContext("2d").drawImage(video,0,0);
+
+  const image = canvas.toDataURL("image/png");
+
+  try {
+    const res = await fetch("/api/save-face", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify({ img:image })
+    });
+
+    const data = await res.json();
+    if (data.success) {
+      document.getElementById("status").innerHTML =
+        "<span style='color:#4ade80;' class='success-anim'>Face Captured ✓</span>";
+
+      window._capturedFaceId = data.faceId;
+
+      document.getElementById("faceScanner").style.display = "none";
+      document.getElementById("captureFaceBtn").style.display = "none";
+
+      document.getElementById("licenseScanner").style.display = "block";
+      document.getElementById("captureLicenseBtn").style.display = "inline-block";
+    } else {
+      document.getElementById("status").innerText = "Failed to save face";
+    }
+  } catch (e) {
+    document.getElementById("status").innerText = "Error saving face";
+  }
+}
+
+/* ====================== LICENSE CAMERA ====================== */
+async function startLicenseCamera() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video:true });
+    document.getElementById("licenseCam").srcObject = stream;
+  } catch (err) {
+    document.getElementById("status").innerText = "Camera unavailable";
+  }
+}
+
+/* ====================== LICENSE CAPTURE ====================== */
+async function captureLicense() {
+  const video = document.getElementById("licenseCam");
+  const canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth || 1280;
+  canvas.height = video.videoHeight || 720;
+  canvas.getContext("2d").drawImage(video,0,0);
+
+  const image = canvas.toDataURL("image/png");
+
+  try {
+    const res = await fetch("/api/save-license", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify({ img:image, faceId: window._capturedFaceId })
+    });
+
+    const data = await res.json();
+    if (data.success) {
+      document.getElementById("status").innerHTML =
+        "<span style='color:#4ade80;' class='success-anim'>License Captured ✓</span>";
+
+      document.getElementById("finishBtn").style.display = "block";
+    } else {
+      document.getElementById("status").innerText = "Failed to save license";
+    }
+  } catch (err) {
+    document.getElementById("status").innerText = "Error saving license";
+  }
+}
+
+/* ====================== FINISH ====================== */
+document.getElementById("finishBtn").onclick = () => {
+  window.location.href = "index.html";
+};
+
+/* BUTTON LISTENERS */
+document.getElementById("captureFaceBtn").onclick = captureFace;
+document.getElementById("captureLicenseBtn").onclick = captureLicense;
+
+/* START CAMERAS */
+startFaceCamera();
+startLicenseCamera();
+</script>
+
+</body>
+</html>
